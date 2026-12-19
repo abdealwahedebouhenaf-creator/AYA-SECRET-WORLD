@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Deep Black Background -->
+    <path
+        android:fillColor="#070709"
+        android:pathData="M0,0h108v108h-108z" />
+
+    <!-- Soft Pink Glow Circle -->
+    <path
+        android:fillColor="#26FF4FA3"
+        android:pathData="M54,54m-34,0a34,34 0,1 1,68 0a34,34 0,1 1,-68 0" />
+
+    <!-- Luminous Pink Crescent Moon -->
+    <path
+        android:fillColor="#FF6BB5"
+        android:pathData="M62,27A27,27 0,1 0,81 73A22,22 0,1 1,62 27Z" />
+
+    <!-- Pink Star 1 -->
+    <path
+        android:fillColor="#FF9ED0"
+        android:pathData="M73,33L75.2,38.2L80.8,38.7L76.5,42.3L77.8,47.8L73,44.8L68.2,47.8L69.5,42.3L65.2,38.7L70.8,38.2Z" />
+
+    <!-- Pink Star 2 -->
+    <path
+        android:fillColor="#FFC2E2"
+        android:pathData="M34,31L35.4,34.4L39,34.7L36.2,37L37.1,40.6L34,38.6L30.9,40.6L31.8,37L29,34.7L32.6,34.4Z" />
+
+    <!-- Pink Star 3 -->
+    <path
+        android:fillColor="#FF5CA8"
+        android:pathData="M76,66L77.1,68.6L79.9,68.8L77.8,70.6L78.5,73.4L76,71.8L73.5,73.4L74.2,70.6L72.1,68.8L74.9,68.6Z" />
+</vector>
