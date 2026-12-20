@@ -103,7 +103,6 @@ object SecretWorldRepository {
         SurpriseMessage("sec2", "سر مخفي #2", "وعد هادئ", "سيبقى هذا التطبيق شاهداً على حكاية بدأت يوم 21 مايو 2026 بكل احترام وصدق.", isSecret = true)
     )
 
-    // صور افتراضية: لا تحتاج إلى ملفات صور خارجية حتى ينجح البناء.
     fun defaultPhotos(): List<MemoryPhoto> = listOf(
         MemoryPhoto(
             id = "aya_1",
@@ -199,7 +198,7 @@ object SecretWorldRepository {
                 )
             }
 
-            if (list.isEmpty()) defaultPhotos() else list
+            list
         } catch (_: Exception) {
             defaultPhotos()
         }
@@ -246,7 +245,7 @@ object SecretWorldRepository {
                 )
             }
 
-            if (result.isEmpty()) initialRoses else result
+            result
         } catch (_: Exception) {
             initialRoses
         }
@@ -289,7 +288,7 @@ object SecretWorldRepository {
                 )
             }
 
-            if (result.isEmpty()) initialChapters else result
+            result
         } catch (_: Exception) {
             initialChapters
         }
