@@ -1,3 +1,4 @@
+
 package com.abdelouahed.ayassecretworld.data
 
 import android.content.Context
@@ -20,6 +21,7 @@ import java.util.Locale
 object SecretWorldRepository {
 
     const val SECRET_QUESTION = "في أي يوم بدأ تعارفنا عبر إنستغرام؟"
+
     val ACCEPTED_ANSWERS = listOf(
         "21 مايو 2026",
         "21 ماي 2026",
@@ -101,6 +103,7 @@ object SecretWorldRepository {
         SurpriseMessage("sec2", "سر مخفي #2", "وعد هادئ", "سيبقى هذا التطبيق شاهداً على حكاية بدأت يوم 21 مايو 2026 بكل احترام وصدق.", isSecret = true)
     )
 
+    // صور افتراضية: لا تحتاج إلى ملفات صور خارجية حتى ينجح البناء.
     fun defaultPhotos(): List<MemoryPhoto> = listOf(
         MemoryPhoto(
             id = "aya_1",
@@ -108,7 +111,7 @@ object SecretWorldRepository {
             caption = "صورة أصلية لآية محفوظة كما أُرسلت دون أي تعديل على ملامح الوجه.",
             dateText = "صور آية",
             category = AlbumCategory.AYA,
-            drawableRes = com.abdelouahed.ayassecretworld.R.drawable.aya_portrait_1
+            placeholderKey = "aya_portrait"
         ),
         MemoryPhoto(
             id = "aya_cat_1",
@@ -116,7 +119,7 @@ object SecretWorldRepository {
             caption = "صورة أصلية لآية وهي تحتضن قطتها البيضاء الصغيرة دون أي تعديل.",
             dateText = "صور آية • القطط",
             category = AlbumCategory.AYA,
-            drawableRes = com.abdelouahed.ayassecretworld.R.drawable.aya_with_white_kitten
+            placeholderKey = "aya_white_kitten"
         ),
         MemoryPhoto(
             id = "cat_1",
@@ -124,7 +127,7 @@ object SecretWorldRepository {
             caption = "من عالم القطط التي تحبها آية — محفوظة كما هي دون تعديل.",
             dateText = "القطط",
             category = AlbumCategory.CATS,
-            drawableRes = com.abdelouahed.ayassecretworld.R.drawable.cat_black_white_kitten
+            placeholderKey = "cats_black_white"
         ),
         MemoryPhoto(
             id = "cat_2",
@@ -132,7 +135,7 @@ object SecretWorldRepository {
             caption = "من عالم القطط التي تحبها آية — محفوظة كما هي دون تعديل.",
             dateText = "القطط",
             category = AlbumCategory.CATS,
-            drawableRes = com.abdelouahed.ayassecretworld.R.drawable.cat_cream_black_ears
+            placeholderKey = "cream_cat"
         ),
         MemoryPhoto(
             id = "abdel_future",
@@ -147,17 +150,41 @@ object SecretWorldRepository {
     private fun stateFile(context: Context): File =
         File(context.filesDir, "aya_secret_world_state.json")
 
-    fun loadSavedPhotos(context: Context): List<MemoryPhoto> {
+    private fun readRoot(context: Context): JSONObject {
         val file = stateFile(context)
-        if (!file.exists()) return defaultPhotos()
         return try {
-            val json = JSONObject(file.readText(Charsets.UTF_8))
-            val arr = json.optJSONArray("photos") ?: return defaultPhotos()
+            if (file.exists()) {
+                JSONObject(file.readText(Charsets.UTF_8))
+            } else {
+                JSONObject()
+            }
+        } catch (_: Exception) {
+            JSONObject()
+        }
+    }
+
+    private fun writeRoot(context: Context, root: JSONObject) {
+        try {
+            stateFile(context).writeText(root.toString(), Charsets.UTF_8)
+        } catch (_: Exception) {
+            // نتجنب إيقاف التطبيق إذا تعذر الحفظ.
+        }
+    }
+
+    fun loadSavedPhotos(context: Context): List<MemoryPhoto> {
+        val arr = readRoot(context).optJSONArray("photos")
+            ?: return defaultPhotos()
+
+        return try {
             val list = mutableListOf<MemoryPhoto>()
+
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
                 val catName = obj.optString("category", AlbumCategory.MEMORIES.name)
-                val category = runCatching { AlbumCategory.valueOf(catName) }.getOrDefault(AlbumCategory.MEMORIES)
+                val category = runCatching {
+                    AlbumCategory.valueOf(catName)
+                }.getOrDefault(AlbumCategory.MEMORIES)
+
                 list.add(
                     MemoryPhoto(
                         id = obj.getString("id"),
@@ -171,6 +198,7 @@ object SecretWorldRepository {
                     )
                 )
             }
+
             if (list.isEmpty()) defaultPhotos() else list
         } catch (_: Exception) {
             defaultPhotos()
@@ -179,20 +207,134 @@ object SecretWorldRepository {
 
     fun savePhotos(context: Context, photos: List<MemoryPhoto>) {
         val arr = JSONArray()
+
         photos.forEach { p ->
-            val obj = JSONObject()
-            obj.put("id", p.id)
-            obj.put("title", p.title)
-            obj.put("caption", p.caption)
-            obj.put("dateText", p.dateText)
-            obj.put("category", p.category.name)
-            obj.put("localUri", p.localUri ?: "")
-            obj.put("placeholderKey", p.placeholderKey ?: "")
-            obj.put("drawableRes", p.drawableRes ?: 0)
+            val obj = JSONObject().apply {
+                put("id", p.id)
+                put("title", p.title)
+                put("caption", p.caption)
+                put("dateText", p.dateText)
+                put("category", p.category.name)
+                put("localUri", p.localUri ?: "")
+                put("placeholderKey", p.placeholderKey ?: "")
+                put("drawableRes", p.drawableRes ?: 0)
+            }
             arr.put(obj)
         }
-        val root = JSONObject().apply { put("photos", arr) }
-        stateFile(context).writeText(root.toString(), Charsets.UTF_8)
+
+        val root = readRoot(context)
+        root.put("photos", arr)
+        writeRoot(context, root)
+    }
+
+    fun loadSavedRoses(context: Context): List<RoseMemory> {
+        val arr = readRoot(context).optJSONArray("roses")
+            ?: return initialRoses
+
+        return try {
+            val result = mutableListOf<RoseMemory>()
+
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                result.add(
+                    RoseMemory(
+                        id = obj.getString("id"),
+                        title = obj.optString("title", ""),
+                        dateLabel = obj.optString("dateLabel", ""),
+                        shortMessage = obj.optString("shortMessage", "")
+                    )
+                )
+            }
+
+            if (result.isEmpty()) initialRoses else result
+        } catch (_: Exception) {
+            initialRoses
+        }
+    }
+
+    fun saveRoses(context: Context, roses: List<RoseMemory>) {
+        val arr = JSONArray()
+
+        roses.forEach { rose ->
+            arr.put(
+                JSONObject().apply {
+                    put("id", rose.id)
+                    put("title", rose.title)
+                    put("dateLabel", rose.dateLabel)
+                    put("shortMessage", rose.shortMessage)
+                }
+            )
+        }
+
+        val root = readRoot(context)
+        root.put("roses", arr)
+        writeRoot(context, root)
+    }
+
+    fun loadSavedChapters(context: Context): List<StoryChapter> {
+        val arr = readRoot(context).optJSONArray("chapters")
+            ?: return initialChapters
+
+        return try {
+            val result = mutableListOf<StoryChapter>()
+
+            for (i in 0 until arr.length()) {
+                val obj = arr.getJSONObject(i)
+                result.add(
+                    StoryChapter(
+                        partLabel = obj.optString("partLabel", ""),
+                        title = obj.optString("title", ""),
+                        body = obj.optString("body", "")
+                    )
+                )
+            }
+
+            if (result.isEmpty()) initialChapters else result
+        } catch (_: Exception) {
+            initialChapters
+        }
+    }
+
+    fun saveChapters(context: Context, chapters: List<StoryChapter>) {
+        val arr = JSONArray()
+
+        chapters.forEach { chapter ->
+            arr.put(
+                JSONObject().apply {
+                    put("partLabel", chapter.partLabel)
+                    put("title", chapter.title)
+                    put("body", chapter.body)
+                }
+            )
+        }
+
+        val root = readRoot(context)
+        root.put("chapters", arr)
+        writeRoot(context, root)
+    }
+
+    fun loadUnlockedSecrets(context: Context): Set<String> {
+        val arr = readRoot(context).optJSONArray("unlockedSecrets")
+            ?: return emptySet()
+
+        return try {
+            buildSet {
+                for (i in 0 until arr.length()) {
+                    add(arr.getString(i))
+                }
+            }
+        } catch (_: Exception) {
+            emptySet()
+        }
+    }
+
+    fun saveUnlockedSecrets(context: Context, secrets: Set<String>) {
+        val arr = JSONArray()
+        secrets.forEach { arr.put(it) }
+
+        val root = readRoot(context)
+        root.put("unlockedSecrets", arr)
+        writeRoot(context, root)
     }
 
     fun importPhotoToLocalStorage(
@@ -204,8 +346,13 @@ object SecretWorldRepository {
         category: AlbumCategory
     ): MemoryPhoto? {
         return try {
-            val photosDir = File(context.filesDir, "local_album").apply { mkdirs() }
-            val outFile = File(photosDir, "aya_${System.currentTimeMillis()}.jpg")
+            val photosDir = File(context.filesDir, "local_album").apply {
+                mkdirs()
+            }
+
+            val timestamp = System.currentTimeMillis()
+            val outFile = File(photosDir, "aya_$timestamp.jpg")
+
             context.contentResolver.openInputStream(sourceUri)?.use { input ->
                 FileOutputStream(outFile).use { output ->
                     input.copyTo(output)
@@ -213,7 +360,7 @@ object SecretWorldRepository {
             } ?: return null
 
             MemoryPhoto(
-                id = "local_${System.currentTimeMillis()}",
+                id = "local_$timestamp",
                 title = title.ifBlank { "ذكرى جديدة" },
                 caption = caption,
                 dateText = dateText.ifBlank {
@@ -230,9 +377,17 @@ object SecretWorldRepository {
     fun exportPhotoToDevice(context: Context, photo: MemoryPhoto): String? {
         val path = photo.localUri?.removePrefix("file://") ?: return null
         val src = File(path)
+
         if (!src.exists()) return null
+
         return try {
-            val exportDir = File(context.getExternalFilesDir(null), "AYA_SECRET_WORLD_EXPORTS").apply { mkdirs() }
+            val exportDir = File(
+                context.getExternalFilesDir(null),
+                "AYA_SECRET_WORLD_EXPORTS"
+            ).apply {
+                mkdirs()
+            }
+
             val dst = File(exportDir, "exported_${src.name}")
             src.copyTo(dst, overwrite = true)
             dst.absolutePath
@@ -244,11 +399,16 @@ object SecretWorldRepository {
     fun sharePhotoIntent(context: Context, photo: MemoryPhoto): Intent? {
         val path = photo.localUri?.removePrefix("file://") ?: return null
         val file = File(path)
+
         if (!file.exists()) return null
+
         val bmp: Bitmap? = BitmapFactory.decodeFile(file.absolutePath)
         if (bmp == null) return null
 
-        val shareDir = File(context.cacheDir, "shared_memories").apply { mkdirs() }
+        val shareDir = File(context.cacheDir, "shared_memories").apply {
+            mkdirs()
+        }
+
         val shareFile = File(shareDir, "share_${file.name}")
         shareFile.writeBytes(file.readBytes())
 
@@ -257,12 +417,14 @@ object SecretWorldRepository {
             "${context.packageName}.fileprovider",
             shareFile
         )
+
         return Intent(Intent.ACTION_SEND).apply {
             type = "image/*"
             putExtra(Intent.EXTRA_STREAM, uri)
-            putExtra(Intent.EXTRA_TEXT, "${photo.title}
-${photo.caption}
-من عبد الواحد إلى آية ❤️")
+            putExtra(
+                Intent.EXTRA_TEXT,
+                "${photo.title}\n${photo.caption}\nمن عبد الواحد إلى آية ❤️"
+            )
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
     }
