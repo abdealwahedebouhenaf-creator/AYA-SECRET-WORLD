@@ -222,10 +222,17 @@ fun AyaSecretWorldApp() {
             composable(Screen.Splash.route) {
                 SplashScreen(
                     onEnterWorld = {
+                        Toast.makeText(
+                            context,
+                            "تم الضغط! جارٍ فتح عالم آية...",
+                            Toast.LENGTH_LONG
+                        ).show()
+
                         navController.navigate(Screen.Home.route) {
                             popUpTo(Screen.Splash.route) {
                                 inclusive = true
                             }
+                            launchSingleTop = true
                         }
                     }
                 )
