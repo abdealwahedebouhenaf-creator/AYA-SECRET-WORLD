@@ -1,57 +1,39 @@
-package com.abdelouahed.ayassecretworld.model
 
-import androidx.compose.ui.graphics.vector.ImageVector
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
-enum class AlbumCategory(val arabicLabel: String) {
-    ALL("الكل"),
-    AYA("صور آية"),
-    ABDELOUAHED("صور عبد الواحد"),
-    TOGETHER("صورنا معاً"),
-    CATS("القطط"),
-    MEMORIES("الذكريات")
-}
+    <application
+        android:allowBackup="true"
+        android:icon="@mipmap/ic_launcher"
+        android:roundIcon="@mipmap/ic_launcher"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.AyaSecretWorld">
 
-data class MemoryPhoto(
-    val id: String,
-    val title: String,
-    val caption: String,
-    val dateText: String,
-    val category: AlbumCategory,
-    val localUri: String? = null,
-    val placeholderKey: String? = null,
-    val drawableRes: Int? = null
-)
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.AyaSecretWorld">
 
-data class RoseMemory(
-    val id: String,
-    val title: String,
-    val dateLabel: String,
-    val shortMessage: String
-)
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
 
-data class TimelineMilestone(
-    val date: String,
-    val title: String,
-    val description: String,
-    val isFuturePlaceholder: Boolean = false
-)
+        </activity>
 
-data class StoryChapter(
-    val partLabel: String,
-    val title: String,
-    val body: String
-)
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
 
-data class SurpriseMessage(
-    val id: String,
-    val tag: String,
-    val title: String,
-    val content: String,
-    val isSecret: Boolean = false
-)
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
 
-data class TraitCardItem(
-    val title: String,
-    val subtitle: String,
-    val icon: ImageVector
-)
+        </provider>
+
+    </application>
+
+</manifest>
