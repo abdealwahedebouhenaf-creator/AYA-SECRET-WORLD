@@ -219,6 +219,7 @@ fun AyaSecretWorldApp() {
             startDestination = Screen.Splash.route,
             modifier = Modifier.padding(innerPadding)
         ) {
+            // إصلاح الانتقال من شاشة البداية إلى الرئيسية
             composable(Screen.Splash.route) {
                 SplashScreen(
                     onEnterWorld = {
@@ -229,9 +230,6 @@ fun AyaSecretWorldApp() {
                         ).show()
 
                         navController.navigate(Screen.Home.route) {
-                            popUpTo(Screen.Splash.route) {
-                                inclusive = true
-                            }
                             launchSingleTop = true
                         }
                     }
